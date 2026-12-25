@@ -818,11 +818,11 @@ if ($tool -eq "manage_task") {
     Stop-WithAlert -Decision "force_ask" -RuleName "Task-Management-Action" -TargetInfo "Action=$taskAction Task=$($args.TaskId)" -Reason "Background task action ($taskAction) requires confirmation."
 }
 
-# 6. Explicit Allowlist of Safe Coordination / Read-Only Tools; Default Unknown/MCP Tools to force_ask
+# 6. Explicit Allowlist of Safe Coordination / Read-Only / UI Status Tools; Default Unknown/MCP Tools to force_ask
 $safeTools = @(
     "search_web", "ask_question", "list_plugin_accounts", "search_marketplace",
     "invoke_subagent", "send_message", "manage_subagents", "define_subagent",
-    "swarm", "schedule"
+    "swarm", "schedule", "update_focus", "update_steps"
 )
 if ($tool -in $safeTools) {
     @{ decision = "allow" } | ConvertTo-Json -Compress
