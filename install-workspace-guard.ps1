@@ -682,8 +682,9 @@ function Invoke-CommandSafetyCheck {
     }
 
     # 3g. Prompt on destructive file/folder deletion, overwrite cmdlets/redirections, moves/renames, or destructive git ops
-    if ($cmd -match '(?i)(^|[\s;|&\(])(?:["'']?(?:Microsoft\.PowerShell\.Management\\)?(?:Remove-Item|ri|rm|rmdir|del|erase|rd|Format-Volume|Clear-Content|clc|Set-Content|sc|Out-File|Move-Item|mv|mi|Rename-Item|rni|ren)["'']?)\b' -or
-        $cmd -match '(?i)\b(?:Copy-Item|cp|cpi|copy)\b[^\r\n;|&]*\s-Force\b' -or
+    $cmdPosPrefix = '(?:^|[;&|({\r\n]\s*|-(?:c|Command)\s+["'']?|/[ck]\s+["'']?|\bxargs\s+)'
+    if ($cmd -match "(?i)$cmdPosPrefix(?:[""']?(?:Microsoft\.PowerShell\.Management\\)?(?:Remove-Item|ri|rm|rmdir|del|erase|rd|Format-Volume|Clear-Content|clc|Set-Content|sc|Out-File|Move-Item|mv|mi|Rename-Item|rni|ren)[""']?)\b" -or
+        $cmd -match "(?i)$cmdPosPrefix(?:[""']?(?:Microsoft\.PowerShell\.Management\\)?(?:Copy-Item|cp|cpi|copy)[""']?)\b[^\r\n;|&]*\s-Force\b" -or
         $cmd -match '(?i)\bgit\s+(?:clean\b|reset\s+--hard\b|checkout\s+--\s+\.|push\s+(?:-f\b|--force(?:-[a-z-]+)?\b)|restore\b(?!\s+--staged\b)|branch\s+-D\b)' -or
         $cmd -match '(?<![=-])>>?\s*(?!(?:\$null\b|&\d+|&))[^\s;|&]+' -or
         $cmd -match '(?i)\[(?:System\.)?IO\.(?:Directory|File|FileInfo|DirectoryInfo)\]::Delete') {
