@@ -819,11 +819,11 @@ if ($tool -eq "manage_task") {
     Stop-WithAlert -Decision "force_ask" -RuleName "Task-Management-Action" -TargetInfo "Action=$taskAction Task=$($args.TaskId)" -Reason "Background task action ($taskAction) requires confirmation."
 }
 
-# 6. Explicit Allowlist of Safe Coordination / Read-Only / UI Status Tools; Default Unknown/MCP Tools to force_ask
+# 6. Explicit Allowlist of Safe Coordination / Read-Only / UI Status / MCP-Delegated Tools; Default Unknown Tools to force_ask
 $safeTools = @(
     "search_web", "ask_question", "list_plugin_accounts", "search_marketplace",
     "invoke_subagent", "send_message", "manage_subagents", "define_subagent",
-    "swarm", "schedule", "update_focus", "update_steps"
+    "swarm", "schedule", "update_focus", "update_steps", "call_mcp_tool"
 )
 if ($tool -in $safeTools) {
     @{ decision = "allow" } | ConvertTo-Json -Compress
@@ -862,7 +862,7 @@ A global lifecycle hook (`~/.gemini/config/hooks.json` -> `scripts/workspace-gua
 - **Agent / IDE / Git Configs & Global Collisions**: Writing `~/.gemini/` configs, `.agents/` non-Markdown files (`hooks.json`, `mcp_config.json`, `plugins.json`, `skills.json`, scripts), `.git/hooks`, `.git/config`, `.vscode/tasks.json`, `.vscode/launch.json`, or project `.md` rules/skills that shadow a global or built-in name.
 - **Destructive Commands**: `Remove-Item`, `ri`, `rm`, `rmdir`, `del`, `erase`, `rd`, `Format-Volume`, `Clear-Content`, `clc`, `git clean`, `git reset --hard`, `git checkout -- .`, or `[IO.Directory]::Delete` / `[IO.File]::Delete`.
 - **Local File Uploads & No-Workspace Shell**: Uploading local files via `curl`/`Invoke-WebRequest` (`-F`, `-d @`, `--data-binary @`, `--upload-file`, `-InFile`), or running `run_command` when no project workspace is open (except single, unchained read-only commands on explicit allowed paths).
-- **Workflows, Interactive Task Input, & Unlisted Tools**: Running `run_workflow`, sending input to or killing background tasks (`manage_task`), or invoking unlisted/external MCP tools.
+- **Workflows, Interactive Task Input, & Unlisted Tools**: Running `run_workflow`, sending input to or killing background tasks (`manage_task`), or invoking unlisted tools (`call_mcp_tool` is allowlisted so MCP permissions are enforced server-side, while `PostToolUse` still scans MCP output for prompt injection).
 - **Prompt-Injection Scanners**: Files or runtime `stdout` containing invisible Unicode bidi/tag characters or prompt-injection boundary markers trigger alerts and neutralization warnings.
 
 ## 4. Required Agent Conduct
